@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#070a10" id="metaThemeColor">
+    <title>G4F Nexus — Centro de Operações em Tempo Real</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="logo/LOGO.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Orbitron:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="dashboard-pro theme-dark">
+    <div class="video-background" aria-hidden="true">
+        <video autoplay muted loop playsinline>
+            <source src="videos/video inicio.mp4" type="video/mp4">
+        </video>
+        <div class="video-overlay"></div>
+    </div>
+    <div class="holographic-lines" aria-hidden="true">
+        <div class="line"></div>
+        <div class="line"></div>
+        <div class="line"></div>
+    </div>
+    <div class="grid-floor" aria-hidden="true"></div>
+    <div id="particles-js" aria-hidden="true"></div>
+
+    <div class="dashboard-shell ws-balanced">
+        <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+        <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <div class="modal-box">
+                <h3 id="modalTitle">Confirmar</h3>
+                <p id="modalMessage"></p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="modalCancelBtn">Cancelar</button>
+                    <button type="button" class="btn-ok" id="modalConfirmBtn">Sair</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="drillModal" role="dialog" aria-modal="true" aria-labelledby="drillModalTitle">
+            <div class="modal-box modal-lg">
+                <h3 id="drillModalTitle">Detalhe</h3>
+                <div id="drillModalBody" class="drill-body"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-ok" id="drillModalClose">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+            <div class="modal-box modal-lg">
+                <h3 id="helpModalTitle">Ajuda e atalhos</h3>
+                <div id="helpModalBody" class="drill-body help-body">
+                    <p class="help-lead">Atalhos do Nexus Command Center (dados de demonstração).</p>
+                    <ul class="help-list">
+                        <li><kbd>Ctrl</kbd> + <kbd>K</kbd> — Paleta de comandos (busca rápida)</li>
+                        <li><kbd>Alt</kbd> + <kbd>R</kbd> — Forçar sincronização das métricas</li>
+                        <li><kbd>?</kbd> — Abrir esta ajuda</li>
+                        <li><kbd>Esc</kbd> — Fechar menus, modais e gavetas</li>
+                        <li><kbd>Alt</kbd> + <kbd>O</kbd> — Foco na busca de operadores</li>
+                        <li>Clique nos <strong>KPIs</strong> — Abrir painel de detalhe simulado</li>
+                        <li>Cabeçalho da tabela de operadores — Ordenar por coluna numérica</li>
+                        <li>Botão <strong>Resumo</strong> na barra — Copiar KPIs para a área de transferência</li>
+                        <li><strong>Notas da sessão</strong> — Texto salvo só no navegador (passagem de plantão)</li>
+                        <li>Bloco <strong>Observabilidade</strong> — Confiabilidade sintética e linha do tempo operacional</li>
+                        <li><strong>Perfil</strong> (faixa abaixo do breadcrumb) — Balanceado, Executivo, Operações ou Qualidade</li>
+                        <li><strong>Cenário dinâmico</strong> (filtro) — Normal, pico ou incidente; altera a simulação e aparece na faixa de contexto</li>
+                        <li><strong>Checklist de plantão</strong> — Itens persistidos no navegador; use para passagem de turno</li>
+                        <li><strong>UTC</strong> na barra de ferramentas — Relógio de referência para correlação com logs</li>
+                        <li><strong>Faixa OKR</strong> — Indicadores sintéticos de trimestre (demonstração visual)</li>
+                        <li><strong>Alertas prioritários</strong> — Atalho aos itens mais recentes da central (marcar como lido)</li>
+                        <li><strong>Destaque do turno</strong> — Top 3 operadores por atendidas (dados simulados)</li>
+                        <li><strong>Ações rápidas</strong> — Drills, cópia de resumo, timeline e navegação em um clique</li>
+                        <li><strong>Central de chamados</strong> — Envio e recebimento simulados; persistência local no navegador</li>
+                        <li>Ícone <strong>ticket</strong> no cabeçalho — Atalho para a central de chamados</li>
+                        <li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> — Snapshot executivo (modal)</li>
+                        <li><strong>Tema</strong> (ícone sol/lua no cabeçalho) — Alternar aparência clara ou escura</li>
+                        <li><strong>Som</strong> (barra de ferramentas) — Alertas críticos e chamados urgentes</li>
+                        <li><strong>Instalar app</strong> — PWA para tela inicial e cache offline parcial</li>
+                        <li><strong>WebSocket simulado</strong> — Bloco “Integração em tempo real” abaixo do resumo executivo</li>
+                    </ul>
+                    <p class="help-note">Exportações geram arquivos apenas no seu navegador (JSON/CSV). Nenhum dado é enviado a servidores externos.</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-ok" id="helpModalClose">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="chamadoModal" role="dialog" aria-modal="true" aria-labelledby="chamadoModalTitle">
+            <div class="modal-box modal-lg">
+                <h3 id="chamadoModalTitle">Chamado</h3>
+                <div id="chamadoModalBody" class="drill-body chamado-modal-body"></div>
+                <div class="modal-actions chamado-modal-actions">
+                    <button type="button" class="btn-cancel" id="chamadoModalClose">Fechar</button>
+                    <button type="button" class="btn-ok" id="chamadoModalPrimary" hidden>Ação</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="snapshotModal" role="dialog" aria-modal="true" aria-labelledby="snapshotModalTitle">
+            <div class="modal-box modal-xl">
+                <h3 id="snapshotModalTitle">Snapshot executivo</h3>
+                <div id="snapshotModalBody" class="drill-body snapshot-body"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" id="snapshotModalCopy">Copiar texto</button>
+                    <button type="button" class="btn-ok" id="snapshotModalClose">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="command-palette-backdrop" id="commandPaletteBackdrop" aria-hidden="true">
+            <div class="command-palette" role="dialog" aria-modal="true" aria-labelledby="commandPaletteTitle">
+                <p class="sr-only" id="commandPaletteTitle">Paleta de comandos</p>
+                <div class="cp-head">
+                    <i class="fas fa-bolt" aria-hidden="true"></i>
+                    <input type="text" id="commandInput" autocomplete="off" spellcheck="false" placeholder="O que deseja fazer? Busque por nome…" aria-label="Buscar comando ou seção" />
+                    <kbd class="cp-esc-hint">Esc</kbd>
+                </div>
+                <ul class="cp-list" id="commandList" role="listbox" aria-label="Resultados"></ul>
+                <p class="cp-foot"><kbd>Ctrl</kbd>+<kbd>K</kbd> · <kbd>↑</kbd><kbd>↓</kbd> navegar · <kbd>Enter</kbd> executar</p>
+            </div>
+        </div>
+
+        <header class="app-header">
+            <button type="button" class="menu-btn" onclick="NexusDash.openNavDrawer()" aria-label="Abrir menu">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="brand">
+                <img src="logo/LOGO.png" alt="Logo">
+                <div class="brand-text">
+                    <span class="brand-title">Advance Management</span>
+                    <span class="brand-sub">Centro de operações · dados em tempo real</span>
+                </div>
+            </div>
+            <button type="button" class="btn-icon-header" id="btnThemeToggle" title="Alternar tema claro/escuro" aria-label="Alternar tema">
+                <i class="fas fa-sun" id="themeToggleIcon" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn-alerts btn-chamados" id="btnHeaderChamados" title="Central de chamados" aria-label="Chamados">
+                <i class="fas fa-ticket"></i>
+                <span class="alert-badge chamados-badge" id="chamadosBadge" hidden>0</span>
+            </button>
+            <button type="button" class="btn-alerts" id="btnHeaderAlerts" onclick="NexusDash.toggleAlertsDrawer()" aria-label="Alertas">
+                <i class="fas fa-bell"></i>
+                <span class="alert-badge" id="alertBadge" hidden>0</span>
+            </button>
+            <div class="user-block">
+                <div class="greeting" id="userGreeting">Olá, <strong>—</strong></div>
+                <div class="avatar" aria-hidden="true"><i class="fas fa-user"></i></div>
+                <button type="button" class="btn-logout" onclick="dashboardConfirmLogout()">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </header>
+
+        <main class="main-wrap main-wrap-premium">
+            <nav class="breadcrumb-bar" aria-label="Navegação secundária">
+                <span class="bc-item">Início</span>
+                <span class="bc-sep" aria-hidden="true">/</span>
+                <span class="bc-item">Operações</span>
+                <span class="bc-sep" aria-hidden="true">/</span>
+                <span class="bc-item bc-current">Centro de contato</span>
+                <span class="bc-meta" id="periodBadge">Período: Hoje</span>
+            </nav>
+
+            <div class="pwa-install-banner reveal-section" id="pwaInstallBanner" hidden>
+                <div class="pwa-install-inner">
+                    <i class="fas fa-mobile-screen-button" aria-hidden="true"></i>
+                    <p>Instale o <strong>Nexus Ops</strong> na tela inicial para acesso rápido e modo offline parcial.</p>
+                    <button type="button" class="tool-btn small tool-btn-accent" id="btnPwaInstall">Instalar aplicativo</button>
+                    <button type="button" class="tool-btn small" id="btnPwaDismiss">Agora não</button>
+                </div>
+            </div>
+
+            <div class="onboard-banner reveal-section" id="onboardBanner" role="status" hidden>
+                <div class="onboard-inner">
+                    <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                    <p><strong>Dica:</strong> Use <kbd>Ctrl</kbd>+<kbd>K</kbd> para comandos, o ícone <i class="fas fa-ticket" aria-hidden="true"></i> para chamados e a barra inferior no celular para navegar rápido. Tudo é simulação local.</p>
+                    <button type="button" class="onboard-dismiss" id="btnDismissOnboard" aria-label="Fechar dica">Entendi</button>
+                </div>
+            </div>
+
+            <div class="workspace-strip reveal-section" role="toolbar" aria-label="Perfil de visualização">
+                <span class="ws-label"><i class="fas fa-layer-group" aria-hidden="true"></i> Perfil</span>
+                <div class="ws-chips">
+                    <button type="button" class="ws-chip ws-chip-active" data-ws="balanced" aria-pressed="true" title="Equilíbrio entre volume, fila e qualidade">
+                        Balanceado
+                    </button>
+                    <button type="button" class="ws-chip" data-ws="executive" aria-pressed="false" title="Destaca KPIs, metas e tendência">
+                        Executivo
+                    </button>
+                    <button type="button" class="ws-chip" data-ws="ops" aria-pressed="false" title="Destaca ingestão CDC, observabilidade e tempo real">
+                        Operações
+                    </button>
+                    <button type="button" class="ws-chip" data-ws="quality" aria-pressed="false" title="Destaca SLAs, distribuição e aproveitamento">
+                        Qualidade
+                    </button>
+                </div>
+                <span class="ws-hint mono" id="workspaceHint">Layout otimizado para leitura rápida.</span>
+            </div>
+
+            <div class="filter-bar">
+                <label for="queueFilter">Filtro de Filas para os Gráficos</label>
+                <select id="queueFilter" name="queueFilter">
+                    <option value="all" selected>Todas as filas</option>
+                    <option value="detran">DETRAN</option>
+                    <option value="civil">Polícia Civil</option>
+                    <option value="cptm">CPTM</option>
+                    <option value="saude">Atendimento Saúde</option>
+                </select>
+                <label for="periodFilter">Período</label>
+                <select id="periodFilter" name="periodFilter" title="Visão temporal (simulação)">
+                    <option value="day" selected>Hoje (tempo real)</option>
+                    <option value="week">Semana (agregado simulado)</option>
+                </select>
+                <label for="scenarioMode">Cenário dinâmico</label>
+                <select id="scenarioMode" name="scenarioMode" title="Altera a volatilidade da simulação em tempo real">
+                    <option value="normal" selected>Normal</option>
+                    <option value="peak">Pico de demanda</option>
+                    <option value="incident">Incidente / degradação</option>
+                </select>
+            </div>
+
+            <div class="ops-context-ribbon reveal-section" aria-label="Contexto operacional simulado">
+                <div class="ocr-left">
+                    <span class="ocr-scen mono" id="scenarioBadge">Cenário: normal</span>
+                    <span class="ocr-dot" aria-hidden="true"></span>
+                    <span class="ocr-pill" id="ribbonPulseHint">Simulação estável</span>
+                </div>
+                <p class="ocr-line mono" id="ribbonContextLine">Carregando contexto…</p>
+            </div>
+
+            <section class="handoff-panel reveal-section" id="sectionHandoff" aria-label="Checklist de plantão">
+                <button type="button" class="handoff-toggle" id="btnToggleHandoff" aria-expanded="false" aria-controls="handoffBody">
+                    <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                    Checklist de plantão
+                    <span class="handoff-pill">local</span>
+                    <i class="fas fa-chevron-down handoff-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="handoff-body" id="handoffBody" hidden>
+                    <p class="handoff-lead">Marque itens concluídos — persistem neste navegador.</p>
+                    <ul class="handoff-list" id="handoffList"></ul>
+                    <button type="button" class="tool-btn small" id="btnResetHandoff">Limpar marcações</button>
+                </div>
+            </section>
+
+            <section class="chamados-hub reveal-section" id="sectionChamados" aria-labelledby="chamadosHubTitle">
+                <div class="chamados-hub-head">
+                    <div>
+                        <h2 class="chamados-hub-title" id="chamadosHubTitle">
+                            <i class="fas fa-ticket" aria-hidden="true"></i> Central de chamados
+                        </h2>
+                        <p class="chamados-hub-sub">Simulação de envio e recebimento — protocolo local · nada é transmitido a servidores externos.</p>
+                    </div>
+                    <div class="chamados-hub-stats" aria-label="Resumo de chamados">
+                        <div class="ch-stat"><span class="ch-stat-k">Recebidos</span><span class="ch-stat-v mono" id="chStatIn">0</span></div>
+                        <div class="ch-stat"><span class="ch-stat-k">Enviados</span><span class="ch-stat-v mono" id="chStatOut">0</span></div>
+                        <div class="ch-stat ch-stat-warn"><span class="ch-stat-k">Pendentes</span><span class="ch-stat-v mono" id="chStatPending">0</span></div>
+                        <div class="ch-stat ch-stat-ok"><span class="ch-stat-k">Resolvidos</span><span class="ch-stat-v mono" id="chStatResolved">0</span></div>
+                    </div>
+                </div>
+                <div class="chamados-layout">
+                    <div class="panel chamados-compose">
+                        <h3 class="panel-title">Abrir chamado (envio simulado)</h3>
+                        <form id="chamadoForm" class="chamado-form" novalidate>
+                            <label for="chTitle">Assunto</label>
+                            <input type="text" id="chTitle" name="title" maxlength="120" required placeholder="Ex.: Pico anormal na fila DETRAN" />
+                            <label for="chQueue">Fila / skill</label>
+                            <select id="chQueue" name="queue"></select>
+                            <div class="chamado-form-row">
+                                <div>
+                                    <label for="chPriority">Prioridade</label>
+                                    <select id="chPriority" name="priority">
+                                        <option value="baixa">Baixa</option>
+                                        <option value="media" selected>Média</option>
+                                        <option value="alta">Alta</option>
+                                        <option value="critica">Crítica</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="chDest">Destino</label>
+                                    <select id="chDest" name="dest">
+                                        <option value="Supervisão N2">Supervisão N2</option>
+                                        <option value="Qualidade / Monitoria">Qualidade / Monitoria</option>
+                                        <option value="TI — Telefonia">TI — Telefonia</option>
+                                        <option value="WFM / Escala">WFM / Escala</option>
+                                        <option value="Backoffice CRM">Backoffice CRM</option>
+                                        <option value="NOC / Infraestrutura">NOC / Infraestrutura</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <label for="chBody">Descrição</label>
+                            <textarea id="chBody" name="body" rows="4" maxlength="2500" required placeholder="Detalhe o contexto, impacto e o que precisa de apoio…"></textarea>
+                            <div class="chamado-form-actions">
+                                <button type="submit" class="tool-btn tool-btn-accent" id="btnChamadoSubmit">
+                                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Enviar chamado
+                                </button>
+                                <button type="button" class="tool-btn" id="btnChamadoClearForm">Limpar</button>
+                            </div>
+                        </form>
+                        <div class="chamados-sim-bar">
+                            <label class="tool-toggle" title="Receber chamados simulados automaticamente">
+                                <input type="checkbox" id="chAutoReceive">
+                                <span>Recepção automática</span>
+                            </label>
+                            <button type="button" class="tool-btn small" id="btnSimIncomingChamado" title="Simula um chamado entrante">
+                                <i class="fas fa-inbox" aria-hidden="true"></i> Simular recebimento
+                            </button>
+                            <button type="button" class="tool-btn small" id="btnExportChamados" title="Exportar JSON local">
+                                <i class="fas fa-file-code" aria-hidden="true"></i> Exportar
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel chamados-inbox">
+                        <div class="chamados-inbox-head">
+                            <h3 class="panel-title">Caixa de chamados</h3>
+                            <div class="ch-tabs" role="tablist" aria-label="Filtrar chamados">
+                                <button type="button" class="ch-tab ch-tab-active" data-ch-tab="inbox" role="tab" aria-selected="true">Recebidos</button>
+                                <button type="button" class="ch-tab" data-ch-tab="outbox" role="tab" aria-selected="false">Enviados</button>
+                                <button type="button" class="ch-tab" data-ch-tab="all" role="tab" aria-selected="false">Todos</button>
+                            </div>
+                        </div>
+                        <label for="chSearchFilter" class="sr-only">Buscar chamados</label>
+                        <input type="search" id="chSearchFilter" class="ch-search-input" placeholder="Buscar protocolo, assunto ou origem…" autocomplete="off" />
+                        <label for="chFilterStatus" class="sr-only">Filtrar por status</label>
+                        <select id="chFilterStatus" class="tool-select ch-filter-status" title="Status">
+                            <option value="all">Todos os status</option>
+                            <option value="open">Abertos (pendentes)</option>
+                            <option value="em_analise">Em análise</option>
+                            <option value="em_atendimento">Em atendimento</option>
+                            <option value="respondido">Respondidos</option>
+                            <option value="resolvido">Resolvidos</option>
+                            <option value="cancelado">Cancelados</option>
+                        </select>
+                        <ul class="chamado-list" id="chamadoList" aria-live="polite"></ul>
+                        <p class="chamado-list-empty" id="chamadoListEmpty" hidden>Nenhum chamado nesta visão.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="session-note-bar reveal-section" id="sectionSessionNote" aria-label="Notas locais da sessão">
+                <button type="button" class="note-bar-toggle" id="btnToggleSessionNote" aria-expanded="false" aria-controls="sessionNoteBody">
+                    <i class="fas fa-note-sticky" aria-hidden="true"></i>
+                    Notas da sessão
+                    <span class="note-pill">somente neste navegador</span>
+                    <i class="fas fa-chevron-down note-chevron" aria-hidden="true"></i>
+                </button>
+                <div class="note-bar-body" id="sessionNoteBody" hidden>
+                    <p class="note-bar-hint">Use para passagem de plantão ou lembretes. Nada é enviado a servidores.</p>
+                    <label for="sessionNote" class="sr-only">Texto das notas</label>
+                    <textarea id="sessionNote" class="session-note-textarea" rows="3" maxlength="2000" placeholder="Ex.: reforço DETRAN após 17h · incidente #4821 acompanhado pela supervisão…"></textarea>
+                    <div class="note-bar-actions">
+                        <button type="button" class="tool-btn small" id="btnSaveSessionNote">Salvar notas</button>
+                        <span class="note-saved-hint" id="sessionNoteSavedHint" aria-live="polite"></span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="toolbar-strip">
+                <div class="toolbar-left">
+                    <div class="clock-block">
+                        <span class="clock-label">Hora local</span>
+                        <span class="clock-display" id="clockDisplay">--:--:--</span>
+                    </div>
+                    <div class="sync-block">
+                        <span class="sync-label">Última sincronização</span>
+                        <span class="sync-time" id="lastSyncTime">—</span>
+                    </div>
+                    <div class="clock-block clock-utc">
+                        <span class="clock-label">UTC</span>
+                        <span class="clock-display mono" id="clockUtc">--:--:--</span>
+                    </div>
+                </div>
+                <div class="toolbar-actions">
+                    <button type="button" class="tool-btn" id="btnRefresh" title="Recarregar métricas (Alt+R)">
+                        <i class="fas fa-rotate"></i> Atualizar
+                    </button>
+                    <button type="button" class="tool-btn" id="btnPrint" title="Imprimir painel">
+                        <i class="fas fa-print"></i>
+                    </button>
+                    <label class="tool-toggle" title="Atualização automática">
+                        <input type="checkbox" id="autoRefreshToggle">
+                        <span>Auto</span>
+                    </label>
+                    <select id="autoRefreshInterval" class="tool-select" title="Intervalo">
+                        <option value="15000">15s</option>
+                        <option value="30000" selected>30s</option>
+                        <option value="60000">60s</option>
+                    </select>
+                    <label class="tool-toggle" title="Menos partículas e vídeo">
+                        <input type="checkbox" id="reduceFxToggle">
+                        <span>Eco FX</span>
+                    </label>
+                    <label class="tool-toggle" title="Som em alertas e chamados críticos">
+                        <input type="checkbox" id="soundAlertsToggle" checked>
+                        <span>Som</span>
+                    </label>
+                    <span class="sync-relative mono" id="lastSyncRel" title="Tempo desde a última sincronização">—</span>
+                    <button type="button" class="tool-btn" id="btnCopySummary" title="Copiar resumo dos KPIs para a área de transferência">
+                        <i class="fas fa-copy"></i> Resumo
+                    </button>
+                    <button type="button" class="tool-btn" id="btnExecutiveSnapshot" title="Relatório executivo formatado (Ctrl+Shift+E)">
+                        <i class="fas fa-file-lines"></i> Snapshot
+                    </button>
+                    <button type="button" class="tool-btn" id="btnExportJson" title="Exportar instantâneo JSON do painel">
+                        <i class="fas fa-file-code"></i> JSON
+                    </button>
+                    <button type="button" class="tool-btn" id="btnExportCdc" title="Exportar feed CDC como JSON">
+                        <i class="fas fa-stream"></i> CDC
+                    </button>
+                    <button type="button" class="tool-btn" id="btnHelp" title="Ajuda e atalhos (? )">
+                        <i class="fas fa-circle-question"></i> Ajuda
+                    </button>
+                    <button type="button" class="tool-btn tool-btn-accent" id="btnCommandPalette" title="Paleta de comandos (Ctrl+K)">
+                        <i class="fas fa-magnifying-glass"></i> Comandos
+                    </button>
+                </div>
+            </div>
+
+            <section class="exec-strip reveal-section" id="sectionExec" aria-label="Resumo executivo">
+                <div class="exec-card">
+                    <span class="exec-label">Sessão</span>
+                    <span class="exec-value mono" id="execSession">00:00:00</span>
+                    <span class="exec-hint">desde o login</span>
+                </div>
+                <div class="exec-card">
+                    <span class="exec-label">vs. ontem (sim.)</span>
+                    <span class="exec-value" id="execVsYesterday">+0,0%</span>
+                    <span class="exec-hint">volume recebido</span>
+                </div>
+                <div class="exec-card">
+                    <span class="exec-label">Disponibilidade</span>
+                    <span class="exec-value mono" id="execUptime">99,94%</span>
+                    <span class="exec-hint">últimas 24h (sim.)</span>
+                </div>
+                <div class="exec-card">
+                    <span class="exec-label">Agentes ativos</span>
+                    <span class="exec-value mono" id="execAgents">—</span>
+                    <span class="exec-hint">logados no ACD</span>
+                </div>
+                <div class="exec-card exec-pulse-card" id="execPulseCard" data-pulse-tier="ok">
+                    <span class="exec-label">Índice pulse</span>
+                    <span class="exec-value mono" id="execPulse">—</span>
+                    <span class="exec-hint" id="execPulseHint">saúde operacional (sim.)</span>
+                </div>
+            </section>
+
+            <section class="panel live-api-panel reveal-section" id="sectionLiveApi" aria-labelledby="liveApiTitle">
+                <div class="live-api-head">
+                    <h3 class="panel-title" id="liveApiTitle">
+                        <i class="fas fa-plug-circle-bolt" aria-hidden="true"></i> Integração em tempo real (WebSocket simulado)
+                    </h3>
+                    <span class="live-ws-badge mono" id="liveWsBadge">offline</span>
+                </div>
+                <p class="spark-caption">Emula um backend de operações: métricas, alertas e chamados chegam por push. Nenhuma conexão externa real é aberta.</p>
+                <div class="live-api-controls">
+                    <label for="liveWsUrl">Endpoint (referência)</label>
+                    <input type="url" id="liveWsUrl" class="live-ws-url mono" value="wss://nexus-sim.local/v1/operations" autocomplete="off" />
+                    <div class="live-api-btns">
+                        <button type="button" class="tool-btn tool-btn-accent" id="btnWsConnect">
+                            <i class="fas fa-link" aria-hidden="true"></i> Conectar
+                        </button>
+                        <button type="button" class="tool-btn" id="btnWsDisconnect" disabled>Desconectar</button>
+                        <button type="button" class="tool-btn small" id="btnWsReconnect">Reconectar</button>
+                        <label class="tool-toggle" title="Reconexão automática">
+                            <input type="checkbox" id="liveWsAutoReconnect" checked>
+                            <span>Auto-reconectar</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="live-api-status-row">
+                    <span class="live-ws-dot" id="liveWsStatusDot" data-state="off" aria-hidden="true"></span>
+                    <span id="liveWsStatusLabel">Desconectado</span>
+                    <span class="live-ws-stats mono" id="liveWsStats">0 mensagens</span>
+                </div>
+                <div class="live-api-log mono" id="liveWsLog" role="log" aria-live="polite" aria-relevant="additions"></div>
+            </section>
+
+            <section class="status-strip reveal-section" id="statusStrip" aria-label="Status do canal de dados">
+                <div class="status-strip-main">
+                    <div class="status-live" title="Canal assinado ativo">
+                        <span class="live-dot" id="liveDot"></span>
+                        <span class="live-label" id="liveLabel">Stream ao vivo</span>
+                    </div>
+                    <div class="status-divider" aria-hidden="true"></div>
+                    <div class="status-kv">
+                        <span class="k">Canal</span>
+                        <span class="v mono" id="rtChannel">SIG-CX-01</span>
+                    </div>
+                    <div class="status-kv">
+                        <span class="k">Lote</span>
+                        <span class="v mono" id="rtBatch">—</span>
+                    </div>
+                    <div class="status-kv">
+                        <span class="k">Latência</span>
+                        <span class="v mono" id="rtLatency">—</span>
+                        <span class="unit">ms</span>
+                    </div>
+                    <div class="status-kv">
+                        <span class="k">Throughput</span>
+                        <span class="v mono" id="rtThroughput">—</span>
+                        <span class="unit">evt/s</span>
+                    </div>
+                    <div class="status-kv">
+                        <span class="k">Servidor (UTC)</span>
+                        <span class="v mono" id="rtServerUtc">—</span>
+                    </div>
+                    <div class="status-health" id="rtHealth" data-health="ok">Operacional</div>
+                    <div class="conn-pill" id="connPill" title="Status da sessão (simulado)">
+                        <span class="conn-dot" aria-hidden="true"></span>
+                        <span class="conn-label" id="connPillLabel">Online · sim.</span>
+                    </div>
+                </div>
+                <div class="status-strip-sub">
+                    <span id="rtIngestHint">Aguardando ingestão…</span>
+                    <span class="mono" id="rtSeq">seq: 0</span>
+                </div>
+            </section>
+
+            <section class="presence-insight-band reveal-section" aria-label="Presença da equipe e insights">
+                <div class="presence-block">
+                    <div class="presence-head">
+                        <span class="presence-title"><i class="fas fa-satellite-dish" aria-hidden="true"></i> Presença no centro</span>
+                        <span class="presence-live"><span class="live-dot" aria-hidden="true"></span> ao vivo (sim.)</span>
+                    </div>
+                    <div class="presence-avatars" id="presenceAvatars" aria-hidden="true"></div>
+                    <p class="presence-meta"><span id="presenceRoles">Supervisão · Qualidade · WFM</span> — <strong class="mono" id="presenceCount">12</strong> conectados</p>
+                </div>
+                <div class="insight-ticker" aria-live="polite">
+                    <span class="ticker-badge"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Copiloto</span>
+                    <p class="ticker-text" id="insightTickerText">Analisando métricas do período…</p>
+                </div>
+            </section>
+
+            <section class="ops-pulse-grid reveal-section" id="sectionObsPulse" aria-label="Observabilidade e linha do tempo">
+                <div class="panel rel-panel">
+                    <h3 class="panel-title">Confiabilidade da ingestão</h3>
+                    <p class="rel-lead">Indicadores sintéticos do pipeline (demonstração).</p>
+                    <div class="rel-metrics">
+                        <div class="rel-tile">
+                            <span class="rel-k">Lag de ingestão</span>
+                            <span class="rel-v mono" id="relIngestLag">—</span>
+                            <span class="rel-u">ms</span>
+                        </div>
+                        <div class="rel-tile">
+                            <span class="rel-k">Latência p95 (janela)</span>
+                            <span class="rel-v mono" id="relP95">—</span>
+                            <span class="rel-u">ms</span>
+                        </div>
+                        <div class="rel-tile">
+                            <span class="rel-k">Orçamento de erro (sim.)</span>
+                            <span class="rel-v mono" id="relBudget">—</span>
+                            <span class="rel-u">% restante</span>
+                        </div>
+                        <div class="rel-tile">
+                            <span class="rel-k">Checksum do lote</span>
+                            <span class="rel-v mono" id="relChecksum">—</span>
+                        </div>
+                    </div>
+                    <p class="rel-bench mono" id="relBenchmark">Benchmark móvel (sim. 30d): —</p>
+                </div>
+                <div class="panel timeline-panel">
+                    <h3 class="panel-title">Linha do tempo operacional</h3>
+                    <p class="timeline-caption">Eventos simulados · mais recentes primeiro</p>
+                    <ul class="timeline-list" id="timelineList" aria-label="Eventos recentes"></ul>
+                </div>
+            </section>
+
+            <section class="service-map reveal-section" id="sectionServiceMap" aria-label="Mapa de dependências de serviço">
+                <div class="svc-map-head">
+                    <h3 class="svc-map-title"><i class="fas fa-diagram-project" aria-hidden="true"></i> Mapa de dependências (referência)</h3>
+                    <p class="svc-map-sub">Fluxo lógico simulado — não representa topologia física.</p>
+                </div>
+                <div class="svc-map" role="img" aria-label="De canal CX para consumidores downstream">
+                    <div class="svc-node svc-node-live"><span class="svc-n">Canal SIG</span><small class="mono">CX-01</small></div>
+                    <div class="svc-edge" aria-hidden="true"></div>
+                    <div class="svc-node"><span class="svc-n">ACD</span><small class="mono">atribuição</small></div>
+                    <div class="svc-edge" aria-hidden="true"></div>
+                    <div class="svc-node"><span class="svc-n">CRM</span><small class="mono">360°</small></div>
+                    <div class="svc-edge svc-edge-branch" aria-hidden="true"></div>
+                    <div class="svc-branch">
+                        <div class="svc-node svc-node-sm"><span class="svc-n">DWH</span><small class="mono">batch</small></div>
+                        <div class="svc-node svc-node-sm"><span class="svc-n">BI</span><small class="mono">near RT</small></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel feed-panel reveal-section" id="sectionCdcFeed" aria-labelledby="feedTitle">
+                <div class="feed-panel-head">
+                    <h3 class="panel-title" id="feedTitle">Registro de ingestão (CDC)</h3>
+                    <div class="feed-head-meta">
+                        <span id="feedCounter">0 eventos</span>
+                        <button type="button" class="tool-btn small" id="btnClearFeed" title="Limpar visualização local">Limpar log</button>
+                    </div>
+                </div>
+                <p class="feed-disclaimer">Simulação de pipeline de dados (commit assíncrono · idempotência local). Não substitui auditoria oficial.</p>
+                <div class="activity-feed mono" id="activityFeed" role="log" aria-live="polite" aria-relevant="additions"></div>
+            </section>
+
+            <section class="kpi-rows reveal-section" id="kpiDeck" aria-label="Indicadores principais">
+                <div class="kpi-row">
+                    <div class="kpi-card purple" tabindex="0" role="button" data-drill="recebidas" aria-label="Detalhar recebidas">
+                        <span class="kpi-icon"><i class="fas fa-phone-volume"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiRecebidas">543</span>
+                            <span class="kpi-delta mono" id="deltaRecebidas" aria-hidden="true"></span>
+                        </div>
+                        <div class="kpi-spark" id="sparkRecv" aria-hidden="true"></div>
+                        <span class="kpi-label">Recebidas</span>
+                    </div>
+                    <div class="kpi-card green" tabindex="0" role="button" data-drill="atendidas" aria-label="Detalhar atendidas">
+                        <span class="kpi-icon"><i class="fas fa-phone-alt"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiAtendidas">532</span>
+                            <span class="kpi-delta mono" id="deltaAtendidas" aria-hidden="true"></span>
+                        </div>
+                        <div class="kpi-spark" id="sparkAns" aria-hidden="true"></div>
+                        <span class="kpi-label">Atendidas</span>
+                    </div>
+                    <div class="kpi-card orange" tabindex="0" role="button" data-drill="fila" aria-label="Detalhar fila">
+                        <span class="kpi-icon"><i class="fas fa-users"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiFila">0</span>
+                            <span class="kpi-delta mono" id="deltaFila" aria-hidden="true"></span>
+                        </div>
+                        <div class="kpi-spark" id="sparkFila" aria-hidden="true"></div>
+                        <span class="kpi-label">Em fila</span>
+                    </div>
+                </div>
+                <div class="kpi-row centered">
+                    <div class="kpi-card blue" tabindex="0" role="button" data-drill="atendimento" aria-label="Detalhar em atendimento">
+                        <span class="kpi-icon"><i class="fas fa-headset"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiAtendimento">10</span>
+                            <span class="kpi-delta mono" id="deltaAtendimento" aria-hidden="true"></span>
+                        </div>
+                        <div class="kpi-spark" id="sparkLive" aria-hidden="true"></div>
+                        <span class="kpi-label">Em atendimento</span>
+                    </div>
+                </div>
+                <div class="kpi-row">
+                    <div class="kpi-card red" tabindex="0" role="button" data-drill="abandonadas" aria-label="Detalhar abandonadas">
+                        <span class="kpi-icon"><i class="fas fa-phone-slash"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiAbandonWrap"><span id="kpiAbandon">4</span> <small id="kpiAbandonPct" style="font-size:.65em;opacity:.85">(1%)</small></span>
+                            <span class="kpi-delta mono" id="deltaAbandon" aria-hidden="true"></span>
+                        </div>
+                        <span class="kpi-label">Abandonadas</span>
+                    </div>
+                    <div class="kpi-card red" tabindex="0" role="button" data-drill="desistentes" aria-label="Detalhar desistentes">
+                        <span class="kpi-icon"><i class="fas fa-person-walking"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiDesistWrap"><span id="kpiDesist">7</span> <small id="kpiDesistPct" style="font-size:.65em;opacity:.85">(1%)</small></span>
+                            <span class="kpi-delta mono" id="deltaDesist" aria-hidden="true"></span>
+                        </div>
+                        <span class="kpi-label">Desistentes</span>
+                    </div>
+                    <div class="kpi-card navy" tabindex="0" role="button" data-drill="tma" aria-label="Detalhar TMA">
+                        <span class="kpi-icon"><i class="fas fa-clock"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiTma" style="font-size:1.1rem">00:06:21</span>
+                            <span class="kpi-delta mono" id="deltaTma" aria-hidden="true"></span>
+                        </div>
+                        <span class="kpi-label">TMA</span>
+                    </div>
+                    <div class="kpi-card navy" tabindex="0" role="button" data-drill="tme" aria-label="Detalhar TME">
+                        <span class="kpi-icon"><i class="fas fa-hourglass-half"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiTme" style="font-size:1.1rem">00:00:18</span>
+                            <span class="kpi-delta mono" id="deltaTme" aria-hidden="true"></span>
+                        </div>
+                        <span class="kpi-label">TME</span>
+                    </div>
+                </div>
+                <div class="kpi-row centered">
+                    <div class="kpi-card navy wide" tabindex="0" role="button" data-drill="ns" aria-label="Detalhar nível de serviço">
+                        <span class="kpi-icon"><i class="fas fa-chart-column"></i></span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiNivel">99%</span>
+                            <span class="kpi-delta mono" id="deltaNivel" aria-hidden="true"></span>
+                        </div>
+                        <span class="kpi-label">Nível de Serviço</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="okr-strip reveal-section" id="sectionOkr" aria-label="Objetivos-chave simulados">
+                <div class="okr-head">
+                    <h3 class="okr-title">OKR · trimestre (simulação)</h3>
+                    <span class="okr-meta mono" id="okrAsOf">—</span>
+                </div>
+                <div class="okr-grid">
+                    <div class="okr-card">
+                        <span class="okr-k">CSAT alvo</span>
+                        <div class="okr-bar"><span id="okrBar1" class="okr-fill" style="width:0%"></span></div>
+                        <span class="okr-v mono" id="okrVal1">—</span>
+                    </div>
+                    <div class="okr-card">
+                        <span class="okr-k">FCR estimada</span>
+                        <div class="okr-bar"><span id="okrBar2" class="okr-fill okr-fill-2" style="width:0%"></span></div>
+                        <span class="okr-v mono" id="okrVal2">—</span>
+                    </div>
+                    <div class="okr-card">
+                        <span class="okr-k">Aderência WFM</span>
+                        <div class="okr-bar"><span id="okrBar3" class="okr-fill okr-fill-3" style="width:0%"></span></div>
+                        <span class="okr-v mono" id="okrVal3">—</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-insights reveal-section" id="sectionInsights" aria-labelledby="tituloInsights">
+                <h2 id="tituloInsights" class="insights-heading">Desempenho, metas e volume</h2>
+                <p class="insights-benchmark mono" id="insightsBenchmarkLine" aria-live="polite">Carregando referência de período…</p>
+                <div class="insights-grid">
+                    <div class="panel sla-panel">
+                        <h3 class="panel-title">Metas operacionais (SLA)</h3>
+                        <div class="sla-rows">
+                            <div class="sla-row">
+                                <div class="sla-head">
+                                    <span>Nível de serviço</span>
+                                    <span class="mono sla-val"><span id="slaNsCur">99</span>% / meta <span id="slaNsTarget">95</span>%</span>
+                                </div>
+                                <div class="sla-bar"><span id="slaNsBar" class="sla-fill sla-fill-ok" style="width:0%"></span></div>
+                            </div>
+                            <div class="sla-row">
+                                <div class="sla-head">
+                                    <span>Taxa de atendimento</span>
+                                    <span class="mono sla-val" id="slaAnsRate">—</span>
+                                </div>
+                                <div class="sla-bar"><span id="slaAnsBar" class="sla-fill sla-fill-ok" style="width:0%"></span></div>
+                            </div>
+                            <div class="sla-row">
+                                <div class="sla-head">
+                                    <span>Abandono + desistência</span>
+                                    <span class="mono sla-val" id="slaAbdRate">—</span>
+                                </div>
+                                <div class="sla-bar"><span id="slaAbdBar" class="sla-fill sla-fill-warn" style="width:0%"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel spark-panel">
+                        <h3 class="panel-title">Volume recebido por hora (hoje)</h3>
+                        <p class="spark-caption">Simulação intradiária · últimas 24 janelas</p>
+                        <div class="chart-box chart-box-spark">
+                            <canvas id="chartHourly"></canvas>
+                        </div>
+                    </div>
+                    <div class="panel rank-panel">
+                        <h3 class="panel-title">Participação por fila</h3>
+                        <p class="spark-caption">Distribuição simulada do volume do período</p>
+                        <ul class="queue-rank-list" id="queueRankList"></ul>
+                    </div>
+                </div>
+                <div class="insights-extra-grid reveal-section" id="sectionInsightsExtra" aria-label="Alertas, ranking e ações rápidas">
+                    <div class="panel priority-alerts-panel" id="panelPriorityAlerts">
+                        <div class="panel-head-inline">
+                            <h3 class="panel-title">Alertas prioritários</h3>
+                            <span class="panel-count mono" id="priorityAlertBadge" title="Não lidos na central">0</span>
+                        </div>
+                        <p class="spark-caption">Espelho da central de alertas — marque como lido sem abrir a gaveta.</p>
+                        <ul class="priority-alert-list" id="priorityAlertList" aria-live="polite"></ul>
+                        <div class="priority-alert-actions">
+                            <button type="button" class="tool-btn small" id="btnSimulateAlerts">Gerar alertas (sim.)</button>
+                            <button type="button" class="tool-btn small" id="btnOpenAlertsDrawer">Abrir central</button>
+                        </div>
+                    </div>
+                    <div class="panel top-ops-panel" id="panelTopOperators">
+                        <h3 class="panel-title">Destaque do turno</h3>
+                        <p class="spark-caption">Top 3 por atendidas — ordenação em tempo real sobre a simulação.</p>
+                        <ol class="top-ops-list" id="topOpsList"></ol>
+                    </div>
+                    <div class="panel aux-turn-panel" id="panelAuxTurn">
+                        <h3 class="panel-title">Indicadores auxiliares do turno</h3>
+                        <p class="spark-caption">Métricas de apoio à decisão (todas simuladas).</p>
+                        <dl class="aux-turn-dl">
+                            <div class="aux-turn-row">
+                                <dt>Ocupação ACD (est.)</dt>
+                                <dd class="mono" id="auxOccPct">—</dd>
+                            </div>
+                            <div class="aux-turn-row">
+                                <dt>Callbacks pendentes</dt>
+                                <dd class="mono" id="auxCallbacks">—</dd>
+                            </div>
+                            <div class="aux-turn-row">
+                                <dt>Amostra qualidade (n)</dt>
+                                <dd class="mono" id="auxQaN">—</dd>
+                            </div>
+                            <div class="aux-turn-row">
+                                <dt>Backlog e-mail (sim.)</dt>
+                                <dd class="mono" id="auxEmailBacklog">—</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="panel quick-actions-panel" id="panelQuickActions">
+                        <h3 class="panel-title">Central de ações rápidas</h3>
+                        <p class="spark-caption">Atalhos locais — nenhuma chamada externa.</p>
+                        <div class="quick-actions-grid" id="quickActionsGrid">
+                            <button type="button" class="qa-btn" data-qa="drill-fila"><i class="fas fa-users" aria-hidden="true"></i><span>Fila — drill</span></button>
+                            <button type="button" class="qa-btn" data-qa="drill-ns"><i class="fas fa-chart-column" aria-hidden="true"></i><span>NS — drill</span></button>
+                            <button type="button" class="qa-btn" data-qa="copy-summary"><i class="fas fa-copy" aria-hidden="true"></i><span>Copiar resumo</span></button>
+                            <button type="button" class="qa-btn" data-qa="snapshot"><i class="fas fa-file-lines" aria-hidden="true"></i><span>Snapshot</span></button>
+                            <button type="button" class="qa-btn" data-qa="scroll-cdc"><i class="fas fa-stream" aria-hidden="true"></i><span>Ir ao CDC</span></button>
+                            <button type="button" class="qa-btn" data-qa="scroll-handoff"><i class="fas fa-clipboard-check" aria-hidden="true"></i><span>Checklist</span></button>
+                            <button type="button" class="qa-btn" data-qa="copy-timeline"><i class="fas fa-list" aria-hidden="true"></i><span>Copiar timeline</span></button>
+                            <button type="button" class="qa-btn" data-qa="scroll-obs"><i class="fas fa-heart-pulse" aria-hidden="true"></i><span>Observabilidade</span></button>
+                            <button type="button" class="qa-btn" data-qa="scroll-chamados"><i class="fas fa-ticket" aria-hidden="true"></i><span>Chamados</span></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="insights-forecast reveal-section">
+                    <div class="forecast-inner">
+                        <i class="fas fa-chart-line" aria-hidden="true"></i>
+                        <div>
+                            <span class="forecast-label">Previsão contextual (próx. 60 min)</span>
+                            <p class="forecast-text" id="forecastText">Modelo heurístico local — aguardando dados…</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid-mid reveal-section" aria-label="Status e tempos">
+                <div class="panel">
+                    <h3 class="panel-title">Status</h3>
+                    <div class="chart-box">
+                        <canvas id="chartStatus"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3 class="panel-title">Tempo de espera em fila</h3>
+                    <div class="wait-placeholder" id="queueWaitBlock" aria-live="polite">
+                        <i class="fas fa-phone-volume"></i>
+                        <p>Nenhuma chamada em espera</p>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3 class="panel-title">Tempo Médio de Atendimento (TMA)</h3>
+                    <div class="chart-box">
+                        <canvas id="chartTmaDept"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid-donuts reveal-section" aria-label="Distribuição de atendimento">
+                <div class="panel donut-panel">
+                    <h3 class="panel-title">Ligações Atendidas</h3>
+                    <div class="chart-box" style="position:relative">
+                        <canvas id="chartDonutAnswered"></canvas>
+                        <div class="donut-center-label">
+                            <div class="big" id="donutAnsTotal">573</div>
+                            <div class="sub">total</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel donut-panel">
+                    <h3 class="panel-title">Ligações Abandonadas</h3>
+                    <div class="chart-box" style="position:relative">
+                        <canvas id="chartDonutAbandoned"></canvas>
+                        <div class="donut-center-label">
+                            <div class="big" id="donutAbTotal">11</div>
+                            <div class="sub">total</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid-bars reveal-section" aria-label="Tempos por fila">
+                <div class="panel">
+                    <h3 class="panel-title">Tempo Médio de Atendimento por Fila</h3>
+                    <div class="chart-box tall">
+                        <canvas id="chartTmaQueue"></canvas>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3 class="panel-title">Tempo Médio de Espera por Fila</h3>
+                    <div class="chart-box tall">
+                        <canvas id="chartTmeQueue"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section-card reveal-section" aria-labelledby="tituloLigacoes">
+                <h2 id="tituloLigacoes">Ligações de Hoje</h2>
+                <div class="kpi-today-row">
+                    <div class="kpi-today-item">
+                        <div class="icon-wrap purple"><i class="fas fa-phone-volume"></i></div>
+                        <div class="num" id="ligHojeRecv">584</div>
+                        <div class="lbl">Ligações Recebidas</div>
+                        <div class="underline purple"></div>
+                    </div>
+                    <div class="kpi-today-item">
+                        <div class="icon-wrap green"><i class="fas fa-phone-alt"></i></div>
+                        <div class="num" id="ligHojeAns">573</div>
+                        <div class="lbl">Ligações Atendidas</div>
+                        <div class="underline green"></div>
+                    </div>
+                    <div class="kpi-today-item">
+                        <div class="icon-wrap red"><i class="fas fa-phone-slash"></i></div>
+                        <div class="num" id="ligHojeDes">7</div>
+                        <div class="lbl">Não Atendidas (Desistência)</div>
+                        <div class="underline red"></div>
+                    </div>
+                    <div class="kpi-today-item">
+                        <div class="icon-wrap red"><i class="fas fa-phone-slash"></i></div>
+                        <div class="num" id="ligHojeAbn">4</div>
+                        <div class="lbl">Não Atendidas (Abandonadas)</div>
+                        <div class="underline red"></div>
+                    </div>
+                </div>
+                <div class="gauge-wrap">
+                    <div class="gauge-chart-box">
+                        <canvas id="chartGauge"></canvas>
+                    </div>
+                    <div class="gauge-pct" id="gaugePctText">99,3%</div>
+                    <div class="gauge-label">Aproveitamento</div>
+                </div>
+            </section>
+
+            <section class="section-card reveal-section" aria-labelledby="tituloProd">
+                <h2 id="tituloProd">Produtividade Individual dos Operadores</h2>
+                <div class="section-toolbar">
+                    <div class="search-wrap">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="opSearch" class="input-search" placeholder="Buscar operador ou matrícula…" autocomplete="off" aria-label="Buscar operador">
+                    </div>
+                    <button type="button" class="tool-btn" id="btnExportCsv" title="Exportar tabela visível">
+                        <i class="fas fa-file-csv"></i> Exportar CSV
+                    </button>
+                    <label class="toolbar-inline-label" for="opPageSize">Linhas</label>
+                    <select id="opPageSize" class="tool-select toolbar-select-sm" title="Linhas por página">
+                        <option value="4" selected>4</option>
+                        <option value="8">8</option>
+                        <option value="12">12</option>
+                        <option value="16">16</option>
+                    </select>
+                    <button type="button" class="tool-btn" id="btnTableDensity" title="Alternar densidade da tabela (compacto confortável)">
+                        <i class="fas fa-table"></i> <span id="btnTableDensityLabel">Confortável</span>
+                    </button>
+                    <span class="toolbar-hint" id="opCountHint">0 operadores</span>
+                </div>
+                <p class="table-scroll-hint" id="opTableScrollHint" aria-hidden="true">Deslize horizontalmente para ver todas as colunas.</p>
+                <div class="op-cards-list" id="opCardsList" aria-label="Operadores em cartões"></div>
+                <div class="table-wrap" id="opTableWrap" tabindex="0" aria-label="Tabela de operadores — rolagem horizontal disponível">
+                    <table class="prod-table" id="operatorTable">
+                        <thead>
+                            <tr>
+                                <th class="op"><i class="fas fa-user"></i> Operador</th>
+                                <th class="recv sortable-head" data-sort="recv" title="Ordenar por recebidas"><i class="fas fa-phone-volume"></i> Recebidas <i class="fas fa-sort sort-icon" aria-hidden="true"></i></th>
+                                <th class="ans sortable-head" data-sort="ans" title="Ordenar por atendidas"><i class="fas fa-phone-alt"></i> Atendidas <i class="fas fa-sort sort-icon" aria-hidden="true"></i></th>
+                                <th class="out sortable-head" data-sort="out" title="Ordenar por realizadas"><i class="fas fa-arrow-right-from-bracket"></i> Realizadas <i class="fas fa-sort sort-icon" aria-hidden="true"></i></th>
+                                <th class="lost sortable-head" data-sort="lost" title="Ordenar por perdidas"><i class="fas fa-phone-slash"></i> Perdidas <i class="fas fa-sort sort-icon" aria-hidden="true"></i></th>
+                                <th class="talk"><i class="fas fa-clock"></i> Tempo em Atendimento</th>
+                                <th class="pause"><i class="fas fa-pause"></i> Tempo Total em Pausa</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="table-pager" id="opPager" role="navigation" aria-label="Paginação da tabela">
+                    <button type="button" class="tool-btn small" id="opPrev" title="Página anterior">Anterior</button>
+                    <span class="pager-meta mono" id="opPagerMeta">—</span>
+                    <button type="button" class="tool-btn small" id="opNext" title="Próxima página">Próxima</button>
+                </div>
+            </section>
+
+            <section class="panel weekly-panel reveal-section" aria-labelledby="tituloSemana">
+                <h3 class="panel-title" id="tituloSemana">
+                    Ligações Recebidas na Semana
+                    <span class="panel-actions" title="Opções"><i class="fas fa-bars"></i></span>
+                </h3>
+                <div class="chart-box">
+                    <canvas id="chartWeekly"></canvas>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer-app">
+            <p>
+                Nexus Command Center — <span id="footerEnv">Ambiente: demonstração</span>
+                · Build <span class="mono" id="footerBuild">2026.05.14</span>
+                · <kbd>Alt</kbd>+<kbd>R</kbd> sincroniza · <kbd>Alt</kbd>+<kbd>O</kbd> busca operadores · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> snapshot · <kbd>?</kbd> ajuda · <kbd>Ctrl</kbd>+<kbd>K</kbd> comandos
+            </p>
+        </footer>
+
+        <button type="button" class="scroll-top-fab" id="btnScrollTop" title="Voltar ao topo" aria-label="Voltar ao topo">
+            <i class="fas fa-arrow-up" aria-hidden="true"></i>
+        </button>
+
+        <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegação rápida mobile">
+            <button type="button" class="mbn-item mbn-active" data-mnav="sectionExec" aria-current="page">
+                <i class="fas fa-gauge-high" aria-hidden="true"></i>
+                <span>Início</span>
+            </button>
+            <button type="button" class="mbn-item" data-mnav="kpiDeck">
+                <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                <span>KPIs</span>
+            </button>
+            <button type="button" class="mbn-item" data-mnav="sectionChamados">
+                <i class="fas fa-ticket" aria-hidden="true"></i>
+                <span>Chamados</span>
+                <span class="mbn-badge" id="mbnChamadosBadge" hidden>0</span>
+            </button>
+            <button type="button" class="mbn-item" data-mnav="sectionInsights">
+                <i class="fas fa-bullseye" aria-hidden="true"></i>
+                <span>Metas</span>
+            </button>
+            <button type="button" class="mbn-item" data-mnav="menu" id="mbnMenuBtn">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+                <span>Menu</span>
+            </button>
+        </nav>
+
+        <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+        <aside class="side-drawer nav-drawer" id="navDrawer" aria-hidden="true" aria-label="Menu">
+            <div class="drawer-head">
+                <span class="drawer-title">Nexus</span>
+                <button type="button" class="drawer-close" onclick="NexusDash.closeDrawers()" aria-label="Fechar"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="drawer-nav">
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('sectionExec')"><i class="fas fa-gauge-high"></i> Resumo executivo</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('sectionLiveApi')"><i class="fas fa-plug-circle-bolt"></i> WebSocket (sim.)</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('sectionChamados')"><i class="fas fa-ticket"></i> Central de chamados</button>
+                <button type="button" class="drawer-link" id="btnDrawerTheme"><i class="fas fa-sun"></i> Alternar tema</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('sectionObsPulse')"><i class="fas fa-heart-pulse"></i> Observabilidade</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('sectionSessionNote')"><i class="fas fa-note-sticky"></i> Notas da sessão</button>
+                <button type="button" class="drawer-link" id="btnDrawerSnapshot"><i class="fas fa-file-lines"></i> Snapshot executivo</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('sectionInsights')"><i class="fas fa-bullseye"></i> Metas e volume</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('tituloLigacoes')"><i class="fas fa-bolt"></i> Ligações de hoje</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('tituloProd')"><i class="fas fa-table"></i> Produtividade</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.scrollToId('tituloSemana')"><i class="fas fa-chart-area"></i> Semana</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.toggleAlertsDrawer(); NexusDash.closeNavDrawer();"><i class="fas fa-bell"></i> Central de alertas</button>
+                <button type="button" class="drawer-link" id="btnFocusMode"><i class="fas fa-crosshairs"></i> Modo foco (KPIs)</button>
+                <button type="button" class="drawer-link" id="btnDrawerCommand"><i class="fas fa-terminal"></i> Paleta de comandos</button>
+                <button type="button" class="drawer-link" id="btnDrawerHelp"><i class="fas fa-circle-question"></i> Ajuda e atalhos</button>
+                <button type="button" class="drawer-link" onclick="NexusDash.refreshAll(true)"><i class="fas fa-rotate"></i> Forçar sincronização</button>
+                <a class="drawer-link" href="index.html"><i class="fas fa-arrow-left"></i> Voltar ao login</a>
+            </nav>
+        </aside>
+        <aside class="side-drawer alerts-drawer" id="alertsDrawer" aria-hidden="true" aria-label="Alertas">
+            <div class="drawer-head">
+                <span class="drawer-title">Alertas</span>
+                <button type="button" class="drawer-close" onclick="NexusDash.closeDrawers()" aria-label="Fechar"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="drawer-actions">
+                <button type="button" class="tool-btn small" id="btnMarkAllRead">Marcar lidos</button>
+                <button type="button" class="tool-btn small" id="btnClearAlerts">Limpar</button>
+            </div>
+            <ul class="alerts-list" id="alertsList"></ul>
+        </aside>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="js/nexus-live.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

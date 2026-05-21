@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acesso Corporativo | G4F</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+    /* Estilos para o dashboard link */
+    .dashboard-access {
+        display: none;
+        text-align: center;
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(0, 255, 255, 0.1);
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.2); }
+        50% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.4); }
+        100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.2); }
+    }
+
+    .dashboard-link {
+        display: inline-block;
+        padding: 15px 40px;
+        background: linear-gradient(45deg, #00ff88, #00ccff);
+        color: #000;
+        text-decoration: none;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        font-size: 1.2em;
+        border-radius: 5px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        margin: 10px;
+    }
+
+    .dashboard-link:hover {
+        transform: scale(1.05);
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+    }
+
+    .dashboard-link::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        transition: 0.5s;
+    }
+
+    .dashboard-link:hover::before {
+        left: 100%;
+    }
+
+    .access-granted {
+        color: #00ff88;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.5em;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.7);
+    }
+
+    .logout-btn {
+        background: rgba(255, 0, 0, 0.2);
+        border: 1px solid rgba(255, 0, 0, 0.4);
+        color: #ff4444;
+        padding: 8px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.9em;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+        background: rgba(255, 0, 0, 0.3);
+        box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+    }
+
+    .error-message {
+        color: #ff4444;
+        font-family: 'Orbitron', sans-serif;
+        text-align: center;
+        margin-top: 15px;
+        padding: 10px;
+        background: rgba(255, 0, 0, 0.1);
+        border: 1px solid rgba(255, 0, 0, 0.3);
+        border-radius: 5px;
+        display: none;
+        animation: errorPulse 1s infinite;
+    }
+
+    @keyframes errorPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    .login-success {
+        display: none;
+        text-align: center;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+<!-- Video Background -->
+<div class="video-background">
+<video autoplay muted loop id="bgVideo">
+<source src="videos/video inicio.mp4" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
+</div>
+<!-- Efeitos Holográficos -->
+<div class="holographic-lines">
+<div class="line"></div>
+<div class="line"></div>
+<div class="line"></div>
+</div>
+<!-- Container Principal -->
+<div class="nexus-container">
+<!-- Header Holográfico -->
+<div class="holographic-header">
+<div class="logo-container">
+<div class="holographic-log">
+<img src="logo/LOGO.png" alt="Logo G4F" class="company-logo">
+</div>
+</div>
+<div class="access-code">
+<span>Sistema de Acesso Corporativo</span>
+<div class="code-display">ID-2026-10-01</div>
+</div>
+</div>
+<!-- Terminal de Login -->
+<div class="login-terminal">
+<div class="terminal-header">
+<div class="terminal-lights">
+<span class="light red"></span>
+<span class="light yellow"></span>
+<span class="light green"></span>
+</div>
+<div class="terminal-title">Terminal de Autenticação</div>
+<div class="terminal-time" id="liveTime">--:--:--</div>
+</div>
+
+<!-- Área de Login -->
+<div id="loginArea">
+<form id="nexusLogin" class="nexus-form">
+<!-- Input de Usuário com Efeito -->
+<div class="input-field">
+<div class="input-hologram"></div>
+<i class="fas fa-user-astronaut"></i>
+<input type="text" id="nexusUser" placeholder="INSIRA SUA CREDENCIAL" required>
+<span class="input-bar"></span>
+</div>
+<!-- Input de Senha com Efeito -->
+<div class="input-field">
+<div class="input-hologram"></div>
+<i class="fas fa-fingerprint"></i>
+<input type="password" id="nexusPass" placeholder="INSIRA SUA SENHA" required>
+<span class="input-bar"></span>
+<div class="caps-warning" id="capsWarning">
+<i class="fas fa-exclamation-triangle"></i> CAPS LOCK ATIVO
+</div>
+</div>
+
+<!-- Mensagem de Erro -->
+<div class="error-message" id="errorMessage">
+<i class="fas fa-exclamation-circle"></i> CREDENCIAL INVÁLIDA - ACESSO NEGADO
+</div>
+
+<!-- Controles -->
+<div class="terminal-controls">
+<label class="control-checkbox">
+<input type="checkbox" id="rememberSession">
+<span class="checkmark"></span>
+LEMBRAR DE MIM
+</label>
+<button type="button" class="biometric-btn">
+<i class="fas fa-retweet"></i> Autenticação via Biométrica
+</button>
+</div>
+
+<!-- Botão de Acesso -->
+<button type="submit" class="access-btn">
+<span>INICIAR ACESSO</span>
+<div class="btn-lights">
+<span></span>
+<span></span>
+</div>
+</button>
+</form>
+</div>
+
+<!-- Área de Dashboard (aparece após login) -->
+<div class="dashboard-access" id="dashboardAccess">
+<div class="access-granted">
+<i class="fas fa-check-circle"></i> ACESSO AUTORIZADO
+</div>
+<p>Bem-vindo ao Sistema Corporativo G4F</p>
+<a href="dashboard.html" class="dashboard-link">
+<i class="fas fa-tachometer-alt"></i> ACESSAR DASHBOARD
+</a>
+<br>
+<button class="logout-btn" id="logoutBtn">
+<i class="fas fa-sign-out-alt"></i> ENCERRAR SESSÃO
+</button>
+</div>
+
+<!-- Divisor Futurista -->
+<div class="holographic-divider">
+<div class="divider-line"></div>
+<div class="divider-text">OU</div>
+<div class="divider-line"></div>
+</div>
+
+<!-- Login Corporativo -->
+<button type="button" class="corporate-login">
+<i class="fas fa-building"></i>
+</button>
+
+<!-- Rodapé do Terminal -->
+<div class="terminal-footer">
+<div class="security-level">
+<i class="fas fa-shield-alt"></i>
+<span>NÍVEL DE SEGURANÇA: MÁXIMO</span>
+</div>
+<div class="system-info">
+<span id="loginStatus">AGUARDANDO AUTENTICAÇÃO...</span>
+</div>
+</div>
+</div>
+
+<!-- Efeitos de Partículas -->
+<div id="particles-js"></div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+// Sistema de Login
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('nexusLogin');
+    const errorMessage = document.getElementById('errorMessage');
+    const dashboardAccess = document.getElementById('dashboardAccess');
+    const loginArea = document.getElementById('loginArea');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginStatus = document.getElementById('loginStatus');
+    
+    // Verificar se já está logado
+    if (localStorage.getItem('g4fLoggedIn') === 'true') {
+        showDashboardAccess();
+    }
+    
+    // Sistema de login
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('nexusUser').value;
+        const password = document.getElementById('nexusPass').value;
+        
+        // Efeito sonoro simulado
+        playAccessSound();
+        
+        // Credenciais de teste
+        if (username === 'teste' && password === 'teste') {
+            // Login bem-sucedido
+            localStorage.setItem('g4fLoggedIn', 'true');
+            localStorage.setItem('g4f_user', username);
+            localStorage.setItem('g4f_login_time', String(Date.now()));
+            showDashboardAccess();
+            errorMessage.style.display = 'none';
+            loginStatus.innerHTML = '<i class="fas fa-check"></i> USUÁRIO AUTENTICADO';
+            loginStatus.style.color = '#00ff88';
+            
+            // Efeito visual de sucesso
+            document.querySelector('.login-terminal').style.boxShadow = '0 0 40px rgba(0, 255, 136, 0.5)';
+            setTimeout(() => {
+                document.querySelector('.login-terminal').style.boxShadow = '';
+            }, 2000);
+            
+        } else {
+            // Login falhou
+            errorMessage.style.display = 'block';
+            localStorage.removeItem('g4fLoggedIn');
+            localStorage.removeItem('g4f_user');
+            localStorage.removeItem('g4f_login_time');
+            loginStatus.innerHTML = '<i class="fas fa-times"></i> FALHA NA AUTENTICAÇÃO';
+            loginStatus.style.color = '#ff4444';
+            
+            // Efeito visual de erro
+            document.querySelector('.login-terminal').style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                document.querySelector('.login-terminal').style.animation = '';
+            }, 500);
+        }
+    });
+    
+    // Logout
+    logoutBtn.addEventListener('click', function() {
+        localStorage.removeItem('g4fLoggedIn');
+        localStorage.removeItem('g4f_user');
+        localStorage.removeItem('g4f_login_time');
+        hideDashboardAccess();
+        loginStatus.innerHTML = 'AGUARDANDO AUTENTICAÇÃO...';
+        loginStatus.style.color = '';
+        
+        // Efeito de logout
+        document.querySelector('.login-terminal').style.boxShadow = '0 0 30px rgba(255, 0, 0, 0.3)';
+        setTimeout(() => {
+            document.querySelector('.login-terminal').style.boxShadow = '';
+        }, 1000);
+    });
+    
+    function showDashboardAccess() {
+        dashboardAccess.style.display = 'block';
+        loginArea.style.display = 'none';
+    }
+    
+    function hideDashboardAccess() {
+        dashboardAccess.style.display = 'none';
+        loginArea.style.display = 'block';
+        loginForm.reset();
+    }
+    
+    function playAccessSound() {
+        // Simulação de efeito sonoro
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.value = 800;
+        oscillator.type = 'sine';
+        
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+    }
+    
+    // Animação de shake para erro
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Sistema de tempo ao vivo
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('pt-BR', { 
+            hour12: false,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        document.getElementById('liveTime').textContent = timeString;
+    }
+    
+    setInterval(updateTime, 1000);
+    updateTime();
+    
+    // Detectar Caps Lock
+    document.getElementById('nexusPass').addEventListener('keyup', function(e) {
+        const capsWarning = document.getElementById('capsWarning');
+        if (e.getModifierState('CapsLock')) {
+            capsWarning.style.display = 'block';
+        } else {
+            capsWarning.style.display = 'none';
+        }
+    });
+});
+
+// Configuração das partículas (mantida do original)
+particlesJS("particles-js", {
+    particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: "#00ff88" },
+        shape: { type: "circle" },
+        opacity: { value: 0.5, random: true },
+        size: { value: 3, random: true },
+        line_linked: {
+            enable: true,
+            distance: 150,
+            color: "#00ccff",
+            opacity: 0.2,
+            width: 1
+        },
+        move: {
+            enable: true,
+            speed: 2,
+            direction: "none",
+            random: true,
+            straight: false,
+            out_mode: "out",
+            bounce: false
+        }
+    },
+    interactivity: {
+        detect_on: "canvas",
+        events: {
+            onhover: { enable: true, mode: "repulse" },
+            onclick: { enable: true, mode: "push" }
+        }
+    },
+    retina_detect: true
+});
+</script>
+</body>
+</html>
